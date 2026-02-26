@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <title>CODE VIBE</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+    <style>
+
+        :root {
+
+            --bg: #000; --accent: #007AFF; --card: rgba(28, 28, 30, 0.7);
+
+            --border: rgba(255, 255, 255, 0.1); --text: #fff; --sub: rgba(255, 255, 255, 0.4);
+
+            --glass: blur(30px) saturate(200%);
+
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, sans-serif; overflow: hidden; }
+
+        /* Splash Screen */
+
+        #splash { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; transition: 0.5s; }
+
+        .ag-logo { width: 80px; height: 80px; background: var(--accent); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        /* Auth Page */
+
+        #authPage { position: fixed; inset: 0; background: #000; z-index: 9000; display: none; align-items: center; justify-content: center; padding: 25px; }
+
+        .modal-card { width: 100%; max-width: 360px; background: var(--card); padding: 30px; border-radius: 30px; border: 1px solid var(--border); backdrop-filter: var(--glass); text-align: center; }
+
+        input, textarea { width: 100%; background: #1c1c1e; border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: #fff; margin-bottom: 10px; }
+
+        .btn { width: 100%; padding: 15px; border-radius: 15px; border: none; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+
+        /* App Layout */
+
+        .app-shell { width: 100%; height: 100%; display: flex; flex-direction: column; }
+
+        .header { padding: 50px 20px 15px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.8); backdrop-filter: var(--glass); z-index: 100; }
+
+        #mainArea { flex: 1; overflow-y: auto; padding-bottom: 100px; scroll-behavior: smooth; }
+
+        /* Post Card */
+
+        .post-card { background: var(--card); border-radius: 25px; border: 1px solid var(--border); margin: 15px; overflow: hidden; }
+
+        .post-header { padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; }
+
+        .avatar-sm { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        .content-box { width: 100%; aspect-ratio: 1/1; background: #050505; position: relative; overflow: hidden; }
+
+        /* Double Tap Heart Animation */
+
+        @keyframes instagramHeart {
+
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.9; }
+
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+
+        }
+
+        .big-heart {
+
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+
+            font-size: 80px; color: white; text-shadow: 0 0 20px rgba(0,0,0,0.3);
+
+            pointer-events: none; z-index: 10; animation: instagramHeart 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+
+        }
+
+        /* View Code Button */
+
+        .view-code-btn { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 10px; font-size: 11px; cursor: pointer; transition: 0.2s; }
+
+        .view-code-btn:active { transform: scale(0.95); background: var(--accent); }
+
+        /* Navigation */
+
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: rgba(28, 28, 30, 0.8); backdrop-filter: var(--glass); display: flex; justify-content: space-around; padding: 15px 10px 35px; border-top: 1px solid var(--border); }
+
+        .nav-item { font-size: 24px; color: var(--sub); cursor: pointer; }
+
+        .nav-item.active { color: #fff; }
+
+        /* Tabs & History */
+
+        .tab { display: none; }
+
+        .tab.active { display: block; }
+
+        .h-item { display: flex; align-items: center; gap: 15px; padding: 12px; background: var(--card); border-radius: 15px; margin: 10px; cursor: pointer; }
+
+        .comment-item { font-size: 13px; margin-bottom: 5px; padding: 2px 0; }
+
+        /* Modals */
+
+        #codeModal { position: fixed; inset: 0; background: #000; z-index: 10000; display: none; flex-direction: column; }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div id="splash"><div class="ag-logo">CV</div></div>
+
+    <div id="authPage">
+
+        <div class="modal-card">
+
+            <h1>CODE VIBE</h1>
+
+            <input type="email" id="regEmail" placeholder="Email">
+
+            <input type="password" id="regPass" placeholder="Parol">
+
+            <button class="btn" id="authSubmit">DAVOM ETISH</button>
+
+            <p id="switchBtn" style="color:var(--accent); margin-top:20px; cursor:pointer;">Ro'yxatdan o'tish</p>
+
+        </div>
+
+    </div>
+
+    <div class="app-shell">
+
+        <div class="header">
+
+            <div style="font-size:22px; font-weight:800">CODE VIBE</div>
+
+            <div id="admBadge" style="display:none; color:#ff3b30;"><i class="fas fa-shield-alt"></i></div>
+
+        </div>
+
+        <div id="mainArea">
+
+            <div id="tab-reels" class="tab active"><div id="feed"></div></div>
+
+            
+
+            <div id="tab-history" class="tab"><h3 style="padding:20px">Tarix</h3><div id="historyList"></div></div>
+
+            
+
+            <div id="tab-profile" class="tab">
+
+                <div class="modal-card" style="margin: 50px auto;">
+
+                    <div id="uAvatar" style="width:70px; height:70px; background:var(--accent); border-radius:20px; margin:0 auto 15px; display:flex; align-items:center; justify-content:center; font-size:28px;">?</div>
+
+                    <b id="uEmailText">User</b>
+
+                    <button class="btn" id="logoutBtn" style="background:#ff3b30; margin-top:20px;">CHIQISH</button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="nav-bar">
+
+            <i class="fas fa-play nav-item active" data-tab="tab-reels"></i>
+
+            <i class="fas fa-history nav-item" data-tab="tab-history"></i>
+
+            <i class="fas fa-plus-circle nav-item" id="addBtn"></i>
+
+            <i class="fas fa-user-circle nav-item" data-tab="tab-profile"></i>
+
+        </div>
+
+    </div>
+
+    <div id="codeModal">
+
+        <div class="code-header" style="padding:50px 20px 15px; display:flex; justify-content:space-between; align-items:center;">
+
+            <i class="fas fa-chevron-left" id="closeCodeBtn" style="font-size:24px; color:var(--accent); cursor:pointer"></i>
+
+            <b>KOD</b>
+
+            <div style="width:24px"></div>
+
+        </div>
+
+        <div style="flex:1; overflow:auto; padding:15px;"><pre><code id="codeBox" class="language-html"></code></pre></div>
+
+    </div>
+
+    <div id="addModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:11000; align-items:center; justify-content:center; padding:20px;">
+
+        <div class="modal-card">
+
+            <h3>Yangi Post</h3>
+
+            <input type="text" id="pName" placeholder="Nomi">
+
+            <textarea id="pCode" rows="8" placeholder="HTML/CSS kod"></textarea>
+
+            <button class="btn" id="publishBtn">YUKLASH</button>
+
+            <button class="btn" style="background:none;" id="closeAddBtn">Yopish</button>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+
+    <script type="module">
+
+        // --- BU YERGA OLDINGI JAVOBDAGI TO'LIQ JAVASCRIPT KODINI QO'YING ---
+
+        // Firebase importlari, config, handleLike, loadFeed va hokazo...
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, getDoc, setDoc, updateDoc, increment, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = { 
+
+    apiKey: "AIzaSyB1tAy1R2CkvUERu5B0OlgqzZN0H5vj45M",
+  authDomain: "code-vibe-1ce50.firebaseapp.com",
+  databaseURL: "https://code-vibe-1ce50-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "code-vibe-1ce50",
+  storageBucket: "code-vibe-1ce50.firebasestorage.app",
+  messagingSenderId: "724940387813",
+  appId: "1:724940387813:web:c7a9925871d13e48542b0c"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+let me = null;
+
+let loginMode = true;
+
+const ADM = "admin@gmail.com";
+
+// Global comment function
+
+window.sendComment = async (postId) => {
+
+    const input = document.getElementById(`cm_input_${postId}`);
+
+    const text = input.value.trim();
+
+    if(!text || !me) return;
+
+    await addDoc(collection(db, "animations", postId, "comments"), {
+
+        uid: me.uid, user: me.email.split('@')[0], text: text, time: serverTimestamp()
+
+    });
+
+    input.value = "";
+
+};
+
+function scopeCSS(id, code) {
+
+    return code.replace(/<style>([\s\S]*?)<\/style>/gi, (m, css) => {
+
+        let scopedCss = css.replace(/@keyframes\s+([\w-]+)/g, (m, name) => `@keyframes ${id}_${name}`);
+
+        scopedCss = scopedCss.replace(/animation(-name)?\s*:\s*([^;}\s,]+)/g, (m, prop, name) => {
+
+            const forbidden = ['none', 'initial', 'inherit', 'unset'];
+
+            return forbidden.includes(name) ? m : `animation${prop ? prop : ''}: ${id}_${name}`;
+
+        });
+
+        const finalCss = scopedCss.replace(/([^\r\n,{}]+)(?=[^{}]*{)/g, s => {
+
+            if (s.includes('@') || s.includes('%') || s.trim() === 'from' || s.trim() === 'to') return s;
+
+            return `#${id} ${s.trim()}`;
+
+        });
+
+        return `<style>${finalCss}</style>`;
+
+    });
+
+}
+
+onAuthStateChanged(auth, u => {
+
+    me = u;
+
+    document.getElementById('splash').style.display = 'none';
+
+    if(!u) {
+
+        document.getElementById('authPage').style.display = 'flex';
+
+    } else {
+
+        document.getElementById('authPage').style.display = 'none';
+
+        document.getElementById('uEmailText').innerText = u.email;
+
+        document.getElementById('uAvatar').innerText = u.email[0].toUpperCase();
+
+        if(u.email === ADM) document.getElementById('admBadge').style.display = 'block';
+
+        loadFeed();
+
+    }
+
+});
+
+async function handleLike(pid, heartEl) {
+
+    if(!me) return;
+
+    const lid = `${me.uid}_${pid}`, lref = doc(db, "likes", lid), pref = doc(db, "animations", pid);
+
+    const isAlreadyLiked = heartEl.classList.contains('fa-solid');
+
+    if(isAlreadyLiked) {
+
+        heartEl.classList.replace('fa-solid', 'fa-regular'); heartEl.style.color = '';
+
+        await deleteDoc(lref); await updateDoc(pref, { likes: increment(-1) });
+
+    } else {
+
+        heartEl.classList.replace('fa-regular', 'fa-solid'); heartEl.style.color = '#ff3b30';
+
+        await setDoc(lref, { u: me.uid }); await updateDoc(pref, { likes: increment(1) });
+
+    }
+
+}
+
+function listenComments(postId, container) {
+
+    const q = query(collection(db, "animations", postId, "comments"), orderBy("time", "asc"));
+
+    onSnapshot(q, snap => {
+
+        container.innerHTML = "";
+
+        snap.forEach(d => {
+
+            const c = d.data();
+
+            const div = document.createElement('div');
+
+            div.className = 'comment-item';
+
+            div.innerHTML = `<b style="color:var(--accent)">${c.user}:</b> ${c.text}`;
+
+            container.appendChild(div);
+
+        });
+
+    });
+
+}
+
+async function loadFeed() {
+
+    onSnapshot(collection(db, "animations"), async snap => {
+
+        const feed = document.getElementById('feed');
+
+        feed.innerHTML = "";
+
+        let posts = [];
+
+        snap.forEach(d => posts.push({id: d.id, ...d.data()}));
+
+        posts.sort((a,b) => (b.time?.toMillis()||0) - (a.time?.toMillis()||0));
+
+        // MANA O'SHA SENDA YO'Q BO'LGAN SIKL (LOOP)
+
+        for(let p of posts) {
+
+            const sid = "s_" + p.id;
+
+            const card = document.createElement('div');
+
+            card.className = 'post-card';
+
+            const lSnap = await getDoc(doc(db, "likes", `${me.uid}_${p.id}`));
+
+            const isLiked = lSnap.exists();
+
+            card.innerHTML = `
+
+                <div class="post-header">
+
+                    <div style="display:flex;align-items:center;gap:10px">
+
+                        <div class="avatar-sm">${(p.user||'U')[0].toUpperCase()}</div><b>${p.user||'User'}</b>
+
+                    </div>
+
+                    <div style="display:flex; gap:10px; align-items:center;">
+
+                         <button class="view-code-btn"><i class="fas fa-code"></i> Kod</button>
+
+                         ${me?.email === ADM ? `<i class="fas fa-trash-alt del-post" style="color:#ff3b30;cursor:pointer"></i>` : ''}
+
+                    </div>
+
+                </div>
+
+                <div class="content-box" id="${sid}" style="position:relative;">
+
+                    ${scopeCSS(sid, p.code)}
+
+                </div>
+
+                <div class="post-footer" style="padding:15px">
+
+                    <div style="display:flex; gap:15px; font-size:22px; margin-bottom:5px;">
+
+                        <i class="fa-${isLiked?'solid':'regular'} fa-heart like-btn" style="cursor:pointer; color:${isLiked?'#ff3b30':''}"></i>
+
+                        <i class="far fa-comment"></i>
+
+                    </div>
+
+                    <b style="font-size:12px">${p.likes||0} likes</b>
+
+                    <div id="cm_list_${p.id}" style="max-height:80px; overflow-y:auto; margin:10px 0; border-top:1px solid var(--border); padding-top:10px;"></div>
+
+                    <div style="display:flex; gap:8px;">
+
+                        <input type="text" id="cm_input_${p.id}" placeholder="Izoh..." style="margin:0; flex:1; padding:8px; font-size:12px;">
+
+                        <button class="btn" style="width:auto; padding:0 12px;" onclick="sendComment('${p.id}')"><i class="fas fa-paper-plane"></i></button>
+
+                    </div>
+
+                </div>`;
+
+            let lastTap = 0;
+
+            const contentBox = card.querySelector('.content-box');
+
+            const heartBtn = card.querySelector('.like-btn');
+
+            contentBox.onclick = () => {
+
+                const now = Date.now();
+
+                if (now - lastTap < 300) {
+
+                    const bigHeart = document.createElement('i');
+
+                    bigHeart.className = 'fas fa-heart big-heart';
+
+                    contentBox.appendChild(bigHeart);
+
+                    setTimeout(() => bigHeart.remove(), 700);
+
+                    if (!heartBtn.classList.contains('fa-solid')) handleLike(p.id, heartBtn);
+
+                }
+
+                lastTap = now;
+
+            };
+
+            heartBtn.onclick = () => handleLike(p.id, heartBtn);
+
+            card.querySelector('.view-code-btn').onclick = () => addToHistoryAndOpen(p);
+
+            if(me?.email === ADM) card.querySelector('.del-post').onclick = () => deleteDoc(doc(db, "animations", p.id));
+
+            
+
+            feed.appendChild(card);
+
+            listenComments(p.id, card.querySelector(`#cm_list_${p.id}`));
+
+        }
+
+    });
+
+}
+
+async function addToHistoryAndOpen(p) {
+
+    if(me) await setDoc(doc(db, "users", me.uid, "history", p.id), { title: p.name, code: p.code, time: serverTimestamp() });
+
+    document.getElementById('codeBox').textContent = p.code;
+
+    Prism.highlightElement(document.getElementById('codeBox'));
+
+    document.getElementById('codeModal').style.display = 'flex';
+
+}
+
+async function renderHistory() {
+
+    const q = query(collection(db, "users", me.uid, "history"), orderBy("time", "desc"), limit(20));
+
+    onSnapshot(q, snap => {
+
+        const list = document.getElementById('historyList');
+
+        list.innerHTML = "";
+
+        snap.forEach(d => {
+
+            const h = d.data();
+
+            const div = document.createElement('div');
+
+            div.className = 'h-item';
+
+            div.innerHTML = `<i class="fas fa-code"></i> <b>${h.title}</b>`;
+
+            div.onclick = () => { 
+
+                document.getElementById('codeBox').textContent = h.code; 
+
+                Prism.highlightElement(document.getElementById('codeBox')); 
+
+                document.getElementById('codeModal').style.display = 'flex'; 
+
+            };
+
+            list.appendChild(div);
+
+        });
+
+    });
+
+}
+
+document.getElementById('authSubmit').onclick = async () => {
+
+    const e = document.getElementById('regEmail').value, p = document.getElementById('regPass').value;
+
+    try { loginMode ? await signInWithEmailAndPassword(auth,e,p) : await createUserWithEmailAndPassword(auth,e,p); } catch(err){alert(err.message)}
+
+};
+
+document.getElementById('publishBtn').onclick = async () => {
+
+    const n = document.getElementById('pName').value, c = document.getElementById('pCode').value;
+
+    if(n && c) {
+
+        await addDoc(collection(db, "animations"), { name:n, code:c, likes:0, user:me.email.split('@')[0], time:serverTimestamp() });
+
+        document.getElementById('addModal').style.display = 'none';
+
+        document.getElementById('pName').value = ""; document.getElementById('pCode').value = "";
+
+    }
+
+};
+
+document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+
+    item.onclick = () => {
+
+        document.querySelectorAll('.tab, .nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(item.dataset.tab).classList.add('active');
+
+        item.classList.add('active');
+
+        if(item.dataset.tab === 'tab-history') renderHistory();
+
+    };
+
+});
+
+document.getElementById('addBtn').onclick = () => document.getElementById('addModal').style.display = 'flex';
+
+document.getElementById('closeAddBtn').onclick = () => document.getElementById('addModal').style.display = 'none';
+
+document.getElementById('closeCodeBtn').onclick = () => document.getElementById('codeModal').style.display = 'none';
+
+document.getElementById('logoutBtn').onclick = () => signOut(auth).then(()=>location.reload());
+
+document.getElementById('switchBtn').onclick = () => { loginMode = !loginMode; document.getElementById('switchBtn').innerText = loginMode ? "Ro'yxatdan o'tish" : "Kirish"; };
+
+</script>
+    </script>
+
+</body>
+
+</html>
